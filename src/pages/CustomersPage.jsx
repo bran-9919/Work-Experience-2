@@ -19,7 +19,7 @@ const SORTERS = {
 }
 
 export default function CustomersPage() {
-  const { api } = useOutletContext()
+  const { api, account } = useOutletContext()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -42,7 +42,7 @@ export default function CustomersPage() {
 
   useEffect(() => {
     load()
-  }, [api])
+  }, [account])
 
   const visible = rows
     .filter((row) => status === 'all' || row.status === status)
@@ -117,7 +117,16 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {editing && <PlanEditorDialog customer={editing} api={api} onClose={() => setEditing(null)} />}
+      {editing && (
+        <PlanEditorDialog
+          customer={editing}
+          api={api}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            setRows((current) => current.map((row) => (row.id === updated.id ? updated : row)))
+          }}
+        />
+      )}
     </div>
   )
 }
